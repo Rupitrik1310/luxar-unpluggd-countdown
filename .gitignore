@@ -1,20 +1,26 @@
+# Dependencies
 node_modules/
+
+# Production build
 dist/
 build/
-.cache/
-.env*
+
+# Vite cache
 .vite/
-vite.config.*.timestamp-*
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# TypeScript
 *.tsbuildinfo
+
+# Logs
+*.log
 *-debug.log*
 logs/
-*.log
-.claude-replay.*
-.tmp-*
 
-# Platform-managed agentplat state, not project source. In the
-# client-initiated single-repo workspace layout (make's `Path: "."` spec) the
-# repo root IS the workspace root, so these land inside this repo rather than
-# beside it.
-/.plugins/
-/.opencode-skills/
+# Temporary files
+.tmp-*
+.cache/

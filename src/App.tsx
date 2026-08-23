@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import logoSrc from '@/imports/WhatsApp_Image_2026-08-23_at_3.59.24_PM-removebg-preview.png';
+import logoSrc from '@/imports/luxar-unpluggd-logo.png';
 import {
   readState,
   startTimer,
