@@ -1,0 +1,10 @@
+{
+  "description": "Streamline live event timing with a dual-screen web app featuring a private control console and a public countdown display for seamless production management.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
