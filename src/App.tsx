@@ -37,7 +37,11 @@ function timerGlow(zone: ColorZone, flashOn: boolean): string {
       ? '0 0 90px rgba(245,237,224,0.18), 0 0 30px rgba(245,237,224,0.08)'
       : '0 0 100px rgba(192,39,31,0.55), 0 0 40px rgba(192,39,31,0.3)';
   }
-  if (zone === 'gold') return '0 0 70px rgba(240,165,0,0.28), 0 0 120px rgba(240,165,0,0.1)';
+
+  if (zone === 'gold') {
+    return '0 0 70px rgba(240,165,0,0.28), 0 0 120px rgba(240,165,0,0.1)';
+  }
+
   return '0 0 40px rgba(240,236,228,0.05)';
 }
 
@@ -50,51 +54,77 @@ export default function App() {
   const [state, setState] = useState<TimerState>(() => readState());
   const [flashOn, setFlashOn] = useState(false);
   const [bleedClass, setBleedClass] = useState('');
+
   const prevZoneRef = useRef<ColorZone>(getZone(readState().remaining));
   const tickRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const flashRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const bleedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Tick
   useEffect(() => {
     tickRef.current = setInterval(() => {
       const s = tickTimer();
       setState({ ...s });
     }, 200);
-    return () => { if (tickRef.current) clearInterval(tickRef.current); };
+
+    return () => {
+      if (tickRef.current) clearInterval(tickRef.current);
+    };
   }, []);
 
-  // Detect zone change → trigger watercolor bleed animation
   useEffect(() => {
     const zone = getZone(state.remaining);
+
     if (zone !== prevZoneRef.current) {
       prevZoneRef.current = zone;
+
       const cls = zone === 'red' ? 'bleed-red' : 'bleed-gold';
+
       setBleedClass('');
-      // Force reflow then apply
+
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
           setBleedClass(cls);
-          if (bleedTimerRef.current) clearTimeout(bleedTimerRef.current);
-          bleedTimerRef.current = setTimeout(() => setBleedClass(''), zone === 'red' ? 1900 : 2500);
+
+          if (bleedTimerRef.current) {
+            clearTimeout(bleedTimerRef.current);
+          }
+
+          bleedTimerRef.current = setTimeout(
+            () => setBleedClass(''),
+            zone === 'red' ? 1900 : 2500,
+          );
         });
       });
     }
   }, [state.remaining]);
 
-  // Flash for final/timeup
   useEffect(() => {
     if (flashRef.current) clearInterval(flashRef.current);
+
     setFlashOn(false);
+
     if (state.status === 'final' || state.status === 'timeup') {
-      flashRef.current = setInterval(() => setFlashOn(v => !v), 550);
+      flashRef.current = setInterval(() => {
+        setFlashOn((v) => !v);
+      }, 550);
     }
-    return () => { if (flashRef.current) clearInterval(flashRef.current); };
+
+    return () => {
+      if (flashRef.current) clearInterval(flashRef.current);
+    };
   }, [state.status]);
 
-  const isRunning = state.status === 'running' || state.status === 'final';
-  const isAlert = state.status === 'final' || state.status === 'timeup';
-  const showCountdown = isRunning || state.status === 'timeup' || state.status === 'paused';
+  const isRunning =
+    state.status === 'running' || state.status === 'final';
+
+  const isAlert =
+    state.status === 'final' || state.status === 'timeup';
+
+  const showCountdown =
+    isRunning ||
+    state.status === 'timeup' ||
+    state.status === 'paused';
+
   const progress = state.remaining / TOTAL_SECONDS;
   const zone = getZone(state.remaining);
   const tColor = timerColor(zone, flashOn);
@@ -108,6 +138,7 @@ export default function App() {
       prevZoneRef.current = 'ivory';
       return;
     }
+
     if (isRunning) {
       pauseTimer();
       setState(readState());
@@ -129,7 +160,6 @@ export default function App() {
     prevZoneRef.current = 'ivory';
   }
 
-  // ── COUNTDOWN / PAUSED MODE ───────────────────────────────────────────────
   if (showCountdown) {
     return (
       <div
@@ -138,7 +168,9 @@ export default function App() {
           width: '100vw',
           height: '100vh',
           backgroundColor: bg,
-          transition: isAlert ? 'background-color 0.52s ease-in-out' : 'background-color 1.4s ease',
+          transition: isAlert
+            ? 'background-color 0.52s ease-in-out'
+            : 'background-color 1.4s ease',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -148,7 +180,6 @@ export default function App() {
           userSelect: 'none',
         }}
       >
-        {/* Logo */}
         <div style={{ paddingTop: '4.5vh' }}>
           <img
             src={logoSrc}
@@ -164,24 +195,32 @@ export default function App() {
           />
         </div>
 
-        {/* Timer center */}
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2vh' }}>
-
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: '2vh',
+          }}
+        >
           {state.status === 'timeup' ? (
-            <div style={{
-              fontFamily: '"Cinzel", serif',
-              fontSize: 'clamp(60px, 11vw, 160px)',
-              fontWeight: 700,
-              letterSpacing: '0.06em',
-              lineHeight: 1,
-              color: flashOn ? '#f5ede0' : '#c0271f',
-              textShadow: flashOn
-                ? '0 0 60px rgba(245,237,224,0.15)'
-                : '0 0 100px rgba(192,39,31,0.55)',
-              transition: 'color 0.5s ease, text-shadow 0.5s ease',
-              textTransform: 'uppercase',
-              textAlign: 'center',
-            }}>
+            <div
+              style={{
+                fontFamily: '"Cinzel", serif',
+                fontSize: 'clamp(60px, 11vw, 160px)',
+                fontWeight: 700,
+                letterSpacing: '0.06em',
+                lineHeight: 1,
+                color: flashOn ? '#f5ede0' : '#c0271f',
+                textShadow: flashOn
+                  ? '0 0 60px rgba(245,237,224,0.15)'
+                  : '0 0 100px rgba(192,39,31,0.55)',
+                transition:
+                  'color 0.5s ease, text-shadow 0.5s ease',
+                textTransform: 'uppercase',
+                textAlign: 'center',
+              }}
+            >
               Time Is Up
             </div>
           ) : (
@@ -195,7 +234,6 @@ export default function App() {
                 lineHeight: 1,
                 color: tColor,
                 textShadow: tGlow,
-                // Slow watercolor color transition between zones
                 transition: isAlert
                   ? 'color 0.5s ease, text-shadow 0.5s ease'
                   : 'color 2.8s cubic-bezier(0.25, 0.46, 0.45, 0.94), text-shadow 2.8s ease',
@@ -205,20 +243,23 @@ export default function App() {
             </div>
           )}
 
-          {/* Tagline */}
-          <div style={{
-            fontFamily: '"Cinzel", serif',
-            fontSize: 'clamp(11px, 1.4vw, 18px)',
-            fontWeight: 400,
-            letterSpacing: '0.38em',
-            textTransform: 'uppercase',
-            color: isAlert
-              ? (flashOn ? 'rgba(245,237,224,0.45)' : 'rgba(192,39,31,0.5)')
-              : zone === 'gold'
-                ? 'rgba(240,165,0,0.55)'
-                : 'rgba(240,236,228,0.3)',
-            transition: 'color 2.5s ease',
-          }}>
+          <div
+            style={{
+              fontFamily: '"Cinzel", serif',
+              fontSize: 'clamp(11px, 1.4vw, 18px)',
+              fontWeight: 400,
+              letterSpacing: '0.38em',
+              textTransform: 'uppercase',
+              color: isAlert
+                ? flashOn
+                  ? 'rgba(245,237,224,0.45)'
+                  : 'rgba(192,39,31,0.5)'
+                : zone === 'gold'
+                  ? 'rgba(240,165,0,0.55)'
+                  : 'rgba(240,236,228,0.3)',
+              transition: 'color 2.5s ease',
+            }}
+          >
             {state.status === 'timeup'
               ? 'Tap to Reset'
               : state.status === 'paused'
@@ -226,162 +267,236 @@ export default function App() {
                 : 'The Moment Is Yours'}
           </div>
 
-          {/* Progress bar */}
           {state.status !== 'timeup' && (
-            <div style={{
-              width: 'clamp(180px, 28vw, 440px)',
-              height: '1px',
-              backgroundColor: 'rgba(255,255,255,0.04)',
-              marginTop: '1.5vh',
-              position: 'relative',
-            }}>
-              <div style={{
-                position: 'absolute',
-                left: 0, top: 0,
-                height: '100%',
-                width: `${progress * 100}%`,
-                backgroundColor: zone === 'red' ? '#8b1a1a' : tColor,
-                opacity: 0.65,
-                transition: 'width 0.8s linear, background-color 2.5s ease',
-              }} />
+            <div
+              style={{
+                width: 'clamp(180px, 28vw, 440px)',
+                height: '1px',
+                backgroundColor: 'rgba(255,255,255,0.04)',
+                marginTop: '1.5vh',
+                position: 'relative',
+              }}
+            >
+              <div
+                style={{
+                  position: 'absolute',
+                  left: 0,
+                  top: 0,
+                  height: '100%',
+                  width: `${progress * 100}%`,
+                  backgroundColor:
+                    zone === 'red' ? '#8b1a1a' : tColor,
+                  opacity: 0.65,
+                  transition:
+                    'width 0.8s linear, background-color 2.5s ease',
+                }}
+              />
             </div>
           )}
         </div>
 
-        {/* Footer */}
-        <div style={{
-          paddingBottom: '4vh',
-          fontFamily: '"Cinzel", serif',
-          fontSize: 'clamp(8px, 0.8vw, 11px)',
-          fontWeight: 400,
-          letterSpacing: '0.3em',
-          color: zone === 'red'
-            ? (flashOn ? 'rgba(245,237,224,0.15)' : 'rgba(192,39,31,0.25)')
-            : 'rgba(240,165,0,0.15)',
-          textTransform: 'uppercase',
-          transition: 'color 2s ease',
-        }}>
-          Luxar Unpluggd'&nbsp;&nbsp;·&nbsp;&nbsp;Live Session Timer
+        <div
+          style={{
+            paddingBottom: '4vh',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: '8px',
+            textTransform: 'uppercase',
+          }}
+        >
+          <div
+            style={{
+              fontFamily: '"Cinzel", serif',
+              fontSize: 'clamp(8px, 0.8vw, 11px)',
+              fontWeight: 400,
+              letterSpacing: '0.3em',
+              color:
+                zone === 'red'
+                  ? flashOn
+                    ? 'rgba(245,237,224,0.15)'
+                    : 'rgba(192,39,31,0.25)'
+                  : 'rgba(240,165,0,0.15)',
+              transition: 'color 2s ease',
+            }}
+          >
+            LUXAR UNPLUGGD' · LIVE SESSION TIMER
+          </div>
+
+          <div
+            style={{
+              fontFamily: '"DM Sans", sans-serif',
+              fontSize: 'clamp(7px, 0.65vw, 10px)',
+              fontWeight: 500,
+              letterSpacing: '0.22em',
+              color: 'rgba(240,236,228,0.4)',
+            }}
+          >
+            DESIGNED & DEVELOPED BY ATHARVA KAVISHWAR
+          </div>
         </div>
       </div>
     );
   }
 
-  // ── CONSOLE MODE (ready only) ─────────────────────────────────────────────
   return (
-    <div style={{
-      width: '100vw',
-      minHeight: '100vh',
-      backgroundColor: '#0a0a08',
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      fontFamily: '"DM Sans", sans-serif',
-      cursor: 'default',
-    }}>
-      {/* Header */}
-      <div style={{
-        width: '100%',
-        maxWidth: 860,
-        padding: '36px 32px 28px',
+    <div
+      style={{
+        width: '100vw',
+        minHeight: '100vh',
+        backgroundColor: '#0a0a08',
         display: 'flex',
+        flexDirection: 'column',
         alignItems: 'center',
-        justifyContent: 'space-between',
-        borderBottom: '1px solid rgba(240,165,0,0.08)',
-      }}>
+        fontFamily: '"DM Sans", sans-serif',
+        cursor: 'default',
+      }}
+    >
+      <div
+        style={{
+          width: '100%',
+          maxWidth: 860,
+          padding: '36px 32px 28px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          borderBottom: '1px solid rgba(240,165,0,0.08)',
+        }}
+      >
         <img
           src={logoSrc}
           alt="Luxar Unpluggd' — Curated Open Mic"
-          style={{ height: 52, width: 'auto', objectFit: 'contain' }}
+          style={{
+            height: 52,
+            width: 'auto',
+            objectFit: 'contain',
+          }}
           draggable={false}
         />
+
         <div style={{ textAlign: 'right' }}>
-          <div style={{
-            fontFamily: '"Cinzel", serif',
-            fontSize: 10,
-            letterSpacing: '0.3em',
-            color: 'rgba(240,165,0,0.45)',
-            textTransform: 'uppercase',
-            marginBottom: 6,
-          }}>
+          <div
+            style={{
+              fontFamily: '"Cinzel", serif',
+              fontSize: 10,
+              letterSpacing: '0.3em',
+              color: 'rgba(240,165,0,0.45)',
+              textTransform: 'uppercase',
+              marginBottom: 6,
+            }}
+          >
             Countdown Control
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 6 }}>
-            <span style={{
-              width: 5, height: 5, borderRadius: '50%',
-              backgroundColor: '#4ade80',
-              boxShadow: '0 0 5px #4ade80',
-              display: 'inline-block',
-            }} />
-            <span style={{
-              fontSize: 9, letterSpacing: '0.2em',
-              color: 'rgba(240,236,228,0.25)',
-              textTransform: 'uppercase',
-            }}>
+
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'flex-end',
+              gap: 6,
+            }}
+          >
+            <span
+              style={{
+                width: 5,
+                height: 5,
+                borderRadius: '50%',
+                backgroundColor: '#4ade80',
+                boxShadow: '0 0 5px #4ade80',
+                display: 'inline-block',
+              }}
+            />
+
+            <span
+              style={{
+                fontSize: 9,
+                letterSpacing: '0.2em',
+                color: 'rgba(240,236,228,0.25)',
+                textTransform: 'uppercase',
+              }}
+            >
               System Ready
             </span>
           </div>
         </div>
       </div>
 
-      {/* Main */}
-      <div style={{
-        width: '100%',
-        maxWidth: 860,
-        padding: '0 32px',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        marginTop: 52,
-      }}>
-        {/* Status */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 18 }}>
-          <span style={{
-            width: 6, height: 6, borderRadius: '50%',
-            backgroundColor: 'rgba(240,236,228,0.3)',
-            display: 'inline-block',
-          }} />
-          <span style={{
-            fontSize: 10, letterSpacing: '0.25em',
-            color: 'rgba(240,236,228,0.3)',
-            textTransform: 'uppercase',
-            fontWeight: 500,
-          }}>
+      <div
+        style={{
+          width: '100%',
+          maxWidth: 860,
+          padding: '0 32px',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          marginTop: 52,
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+            marginBottom: 18,
+          }}
+        >
+          <span
+            style={{
+              width: 6,
+              height: 6,
+              borderRadius: '50%',
+              backgroundColor: 'rgba(240,236,228,0.3)',
+              display: 'inline-block',
+            }}
+          />
+
+          <span
+            style={{
+              fontSize: 10,
+              letterSpacing: '0.25em',
+              color: 'rgba(240,236,228,0.3)',
+              textTransform: 'uppercase',
+              fontWeight: 500,
+            }}
+          >
             Ready to Begin
           </span>
         </div>
 
-        {/* Timer */}
-        <div style={{
-          fontFamily: '"Cinzel", serif',
-          fontSize: 'clamp(72px, 13vw, 164px)',
-          fontWeight: 700,
-          letterSpacing: '-0.01em',
-          lineHeight: 1,
-          color: '#f0ece4',
-        }}>
+        <div
+          style={{
+            fontFamily: '"Cinzel", serif',
+            fontSize: 'clamp(72px, 13vw, 164px)',
+            fontWeight: 700,
+            letterSpacing: '-0.01em',
+            lineHeight: 1,
+            color: '#f0ece4',
+          }}
+        >
           {formatTime(state.remaining)}
         </div>
 
-        {/* Progress track */}
-        <div style={{
-          width: '100%',
-          maxWidth: 480,
-          height: '1px',
-          backgroundColor: 'rgba(240,165,0,0.07)',
-          marginTop: 24,
-        }} />
+        <div
+          style={{
+            width: '100%',
+            maxWidth: 480,
+            height: '1px',
+            backgroundColor: 'rgba(240,165,0,0.07)',
+            marginTop: 24,
+          }}
+        />
 
-        {/* Buttons */}
-        <div style={{
-          marginTop: 52,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          gap: 14,
-          width: '100%',
-          maxWidth: 480,
-        }}>
+        <div
+          style={{
+            marginTop: 52,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 14,
+            width: '100%',
+            maxWidth: 480,
+          }}
+        >
           <button
             onClick={handleStart}
             style={{
@@ -399,59 +514,102 @@ export default function App() {
               transition: 'background-color 0.15s ease',
               outline: 'none',
             }}
-            onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#ffc107')}
-            onMouseLeave={e => (e.currentTarget.style.backgroundColor = '#f0a500')}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = '#ffc107';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = '#f0a500';
+            }}
           >
             Start Timer
           </button>
         </div>
 
-        {/* Color legend */}
-        <div style={{
-          marginTop: 44,
-          display: 'flex',
-          gap: 28,
-          paddingTop: 18,
-          borderTop: '1px solid rgba(240,165,0,0.05)',
-          width: '100%',
-          maxWidth: 480,
-        }}>
+        <div
+          style={{
+            marginTop: 44,
+            display: 'flex',
+            gap: 28,
+            paddingTop: 18,
+            borderTop: '1px solid rgba(240,165,0,0.05)',
+            width: '100%',
+            maxWidth: 480,
+          }}
+        >
           {[
             { color: '#f0ece4', label: '5:00 – 2:01' },
             { color: '#f0a500', label: '2:00 – 0:06' },
             { color: '#c0271f', label: '0:05 – 0:00' },
           ].map(({ color, label }) => (
-            <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-              <span style={{
-                width: 6, height: 6, borderRadius: '50%',
-                backgroundColor: color,
-                display: 'inline-block',
-                flexShrink: 0,
-              }} />
-              <span style={{
-                fontSize: 9,
-                letterSpacing: '0.15em',
-                color: 'rgba(240,236,228,0.2)',
-                textTransform: 'uppercase',
-                whiteSpace: 'nowrap',
-              }}>{label}</span>
+            <div
+              key={label}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 7,
+              }}
+            >
+              <span
+                style={{
+                  width: 6,
+                  height: 6,
+                  borderRadius: '50%',
+                  backgroundColor: color,
+                  display: 'inline-block',
+                  flexShrink: 0,
+                }}
+              />
+
+              <span
+                style={{
+                  fontSize: 9,
+                  letterSpacing: '0.15em',
+                  color: 'rgba(240,236,228,0.2)',
+                  textTransform: 'uppercase',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {label}
+              </span>
             </div>
           ))}
         </div>
       </div>
 
-      {/* Footer */}
-      <div style={{
-        marginTop: 64,
-        paddingBottom: 28,
-        fontFamily: '"Cinzel", serif',
-        fontSize: 9,
-        letterSpacing: '0.28em',
-        color: 'rgba(240,165,0,0.12)',
-        textTransform: 'uppercase',
-        textAlign: 'center',
-      }}>
-        Private Operator Console&nbsp;&nbsp;—&nbsp;&nbsp;Not Visible on Display Screen
+      <div
+        style={{
+          marginTop: 64,
+          paddingBottom: 28,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: 10,
+          textAlign: 'center',
+          textTransform: 'uppercase',
+        }}
+      >
+        <div
+          style={{
+            fontFamily: '"Cinzel", serif',
+            fontSize: 9,
+            letterSpacing: '0.28em',
+            color: 'rgba(240,165,0,0.12)',
+          }}
+        >
+          Private Operator Console — Not Visible on Display Screen
+        </div>
+
+        <div
+          style={{
+            fontFamily: '"DM Sans", sans-serif',
+            fontSize: 8,
+            fontWeight: 500,
+            letterSpacing: '0.22em',
+            color: 'rgba(240,236,228,0.28)',
+          }}
+        >
+          DESIGNED & DEVELOPED BY ATHARVA KAVISHWAR
+        </div>
       </div>
     </div>
   );

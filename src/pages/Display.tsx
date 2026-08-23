@@ -178,15 +178,36 @@ export default function Display() {
       <div
         style={{
           paddingBottom: '4vh',
-          fontFamily: '"Cinzel", serif',
-          fontSize: 'clamp(9px, 0.85vw, 12px)',
-          fontWeight: 400,
-          letterSpacing: '0.3em',
-          color: 'rgba(240,165,0,0.25)',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: '8px',
           textTransform: 'uppercase',
         }}
       >
-        Luxar Unpluggd'&nbsp;&nbsp;·&nbsp;&nbsp;Live Session Timer
+        <div
+          style={{
+            fontFamily: '"Cinzel", serif',
+            fontSize: 'clamp(9px, 0.85vw, 12px)',
+            fontWeight: 400,
+            letterSpacing: '0.3em',
+            color: 'rgba(240,165,0,0.25)',
+          }}
+        >
+          LUXAR UNPLUGGD'&nbsp;&nbsp;·&nbsp;&nbsp;LIVE SESSION TIMER
+        </div>
+
+        <div
+          style={{
+            fontFamily: '"DM Sans", sans-serif',
+            fontSize: 'clamp(7px, 0.65vw, 10px)',
+            fontWeight: 500,
+            letterSpacing: '0.25em',
+            color: 'rgba(240,236,228,0.45)',
+          }}
+        >
+          DESIGNED & DEVELOPED BY ATHARVA KAVISHWAR
+        </div>
       </div>
     </div>
   );
